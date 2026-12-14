@@ -20,6 +20,7 @@ An optional Groq-powered assistant can provide general HRMS guidance. It is not 
 
 - **Role-based access:** separate permissions and workspaces for admins, HR staff, and employees.
 - **Employee and department management:** create and view employee profiles and departments.
+- **Profile photos:** users and admins can upload profile photos to Cloudinary.
 - **Attendance:** record check-ins and check-outs.
 - **Leave management:** submit requests, review leave history, and update request status.
 - **Payroll:** create payroll records and view an employee's payroll history.
@@ -87,6 +88,11 @@ ADMIN_PASSWORD=replace_with_a_strong_password
 # The backend listens on port 8000 by default
 PORT=8000
 
+# Required for profile photo uploads; get these from your Cloudinary dashboard
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
 # Optional: enable the Groq assistant
 GROQ_API_KEY=your_groq_api_key
 GROQ_MODEL=openai/gpt-oss-20b
@@ -103,6 +109,8 @@ NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
 The Groq assistant is optional. Create an API key in the [Groq Console](https://console.groq.com/keys) and add it only to `backend/.env`. Without `GROQ_API_KEY`, assistant chat is not available. The model defaults to `openai/gpt-oss-20b` if `GROQ_MODEL` is omitted.
+
+Profile photo uploads use Cloudinary. Add the three `CLOUDINARY_*` variables to `backend/.env`; keep the API secret private and never commit real credentials.
 
 ### 2. Install dependencies
 
@@ -155,6 +163,8 @@ The API is mounted at `/api/v1`. Protected endpoints require a JWT bearer token;
 | `GET` | `/api/v1/auth/employee-accounts` | List employee accounts (admin/HR) |
 | `POST` | `/api/v1/auth/create-hr` | Create an HR account (admin) |
 | `POST` | `/api/v1/auth/create-employee` | Create an employee account (admin/HR) |
+| `PUT` | `/api/v1/auth/me/photo` | Upload the signed-in user's profile photo |
+| `PUT` | `/api/v1/auth/employee-accounts/:id/photo` | Upload an employee photo (admin) |
 | `GET` | `/api/v1/departments` | List departments (admin) |
 | `POST` | `/api/v1/departments/create` | Create a department (admin) |
 | `GET` | `/api/v1/employees` | List employees (admin) |

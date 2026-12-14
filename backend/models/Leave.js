@@ -12,6 +12,12 @@ const leaveSchema=new mongoose.Schema({
   },
   startDate:Date,
   endDate:Date,
+  reason:{
+    type:String,
+    trim:true,
+    maxlength:1000,
+    default:'',
+  },
   status:{
     type:String,
     enum:["pending","approved","rejected"],

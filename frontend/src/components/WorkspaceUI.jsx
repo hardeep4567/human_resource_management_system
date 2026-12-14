@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Activity, Check, Download, FileText, MoreHorizontal, Plus, X, XCircle } from 'lucide-react';
+import PasswordInput from './PasswordInput';
 
 const errorMessage = (error) => error?.response?.data?.detail
   || error?.response?.data?.message
@@ -99,6 +100,8 @@ export function FormModal({ title, description, fields, onClose, onSubmit, submi
             ? <textarea required={field.required !== false} rows="4" placeholder={field.placeholder} value={values[field.name]} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}/>
             : field.type === 'select'
               ? <select required={field.required !== false} value={values[field.name]} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}><option value="">Select {field.label.toLowerCase()}</option>{field.options.map((option) => <option key={option.value || option} value={option.value || option}>{option.label || option}</option>)}</select>
+              : field.type === 'password'
+                ? <PasswordInput required={field.required !== false} placeholder={field.placeholder} value={values[field.name]} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}/>
               : <input required={field.required !== false} type={field.type || 'text'} placeholder={field.placeholder} value={values[field.name]} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}/>}
         </label>)}
         {error && <div className="form-error"><XCircle size={15}/>{error}</div>}

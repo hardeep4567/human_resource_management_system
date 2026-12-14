@@ -19,15 +19,28 @@ export const createDepartment = (data) => apiClient.post('/departments/create', 
 export const getEmployees = () => apiClient.get('/employees');
 export const getEmployeeProfile = (id) => apiClient.get(`/employees/${id}`);
 export const createEmployeeProfile = (data) => apiClient.post('/employees/create', data);
+export const updateEmployeeAccount = (id, data) => apiClient.put(`/auth/employee-accounts/${id}`, data);
+export const deleteEmployeeAccount = (id) => apiClient.delete(`/auth/employee-accounts/${id}`);
+const profilePhotoForm = (file) => {
+  const form = new FormData();
+  form.append('photo', file);
+  return form;
+};
+export const uploadOwnProfilePhoto = (file) => apiClient.put('/auth/me/photo', profilePhotoForm(file), { headers: { 'Content-Type': 'multipart/form-data' } });
+export const uploadEmployeeProfilePhoto = (id, file) => apiClient.put(`/auth/employee-accounts/${id}/photo`, profilePhotoForm(file), { headers: { 'Content-Type': 'multipart/form-data' } });
 export const checkIn = () => apiClient.post('/attendance/check-in');
 export const checkOut = () => apiClient.post('/attendance/check-out');
 export const applyLeave = (data) => apiClient.post('/leaves/apply', data);
 export const getMyLeaves = () => apiClient.get('/leaves/my-leaves');
+export const getLeaveBalance = () => apiClient.get('/leaves/balance');
 export const getAllLeaves = () => apiClient.get('/leaves');
 export const updateLeaveStatus = (id, status) => apiClient.put(`/leaves/${id}/status`, { status });
 export const getPayrollRecords = () => apiClient.get('/payroll');
 export const createPayroll = (data) => apiClient.post('/payroll/create', data);
 export const getAnnouncements = () => apiClient.get('/announcements');
 export const postAnnouncement = (data) => apiClient.post('/announcements/create', data);
+export const deleteAnnouncement = (id) => apiClient.delete(`/announcements/${id}`);
+export const getWorkspaceSettings = () => apiClient.get('/settings');
+export const updateWorkspaceSettings = (data) => apiClient.put('/settings', data);
 export const sendAssistantChat = (data, { isPublic = false } = {}) => apiClient.post(isPublic ? '/assistant/public-chat' : '/assistant/chat', data);
 export default apiClient;

@@ -45,6 +45,9 @@ const authSlice = createSlice({
       state.user = null;
       state.status = 'idle';
     },
+    profileUpdated(state, action) {
+      state.user = action.payload;
+    },
   },
   extraReducers(builder) {
     builder
@@ -62,10 +65,24 @@ const authSlice = createSlice({
 });
 
 const { loggedOut } = authSlice.actions;
+const { profileUpdated } = authSlice.actions;
 
 export const logout = () => (dispatch) => {
   clearSession();
   dispatch(loggedOut());
+};
+
+export const updateCurrentUser = (updates) => (dispatch, getState) => {
+  const session = getSession();
+  const currentUser = getState().auth.user;
+  if (!session?.token || !currentUser) {
+    throw new Error('You must be signed in to update your profile.');
+  }
+
+  const user = { ...currentUser, ...updates };
+  saveSession({ ...session, user });
+  dispatch(profileUpdated(user));
+  return user;
 };
 
 export default authSlice.reducer;

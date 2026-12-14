@@ -11,6 +11,7 @@ const departmentRoutes = require('./routes/departmentRoutes');
 const employeeRoutes = require('./routes/employeeRoutes');
 const leaveRoutes = require('./routes/leaveRoutes');
 const payrollRoutes = require('./routes/payrollRoutes');
+const settingsRoutes = require('./routes/settingsRoutes');
 const ensureAdminAccount = require('./utils/ensureAdminAccount');
 
 const app = express();
@@ -22,6 +23,7 @@ const apiRoutes = [
   ['/api/v1/leaves', leaveRoutes],
   ['/api/v1/attendance', attendanceRoutes],
   ['/api/v1/payroll', payrollRoutes],
+  ['/api/v1/settings', settingsRoutes],
   ['/api/v1/announcements', announcementRoutes],
   ['/api/v1/assistant', assistantRoutes],
 ];

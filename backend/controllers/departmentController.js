@@ -1,5 +1,45 @@
 const Department = require('../models/Department');
+const Employee = require('../models/Employee');
+const User = require('../models/User');
 const { handleServerError, sendError, sendSuccess } = require('../utils/http');
+
+async function addDepartmentMembers(departments) {
+  if (!departments.length) return [];
+
+  const departmentIds = departments.map((department) => department._id);
+  const profiles = await Employee.find({ Department: { $in: departmentIds } })
+    .sort({ firstName: 1, lastName: 1 })
+    .populate({ path: 'User', model: User, select: 'name email loginId isActive photoUrl' })
+    .lean();
+  const membersByDepartment = new Map();
+
+  profiles.forEach((profile) => {
+    const departmentId = String(profile.Department);
+    const members = membersByDepartment.get(departmentId) || [];
+    const account = profile.User;
+    members.push({
+      id: String(profile._id),
+      name: account?.name || [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'Team member',
+      email: account?.email || '',
+      loginId: account?.loginId || '',
+      photoUrl: account?.photoUrl || '',
+      designation: profile.designation,
+      isActive: account?.isActive !== false,
+    });
+    membersByDepartment.set(departmentId, members);
+  });
+
+  return departments.map((department) => {
+    const members = membersByDepartment.get(String(department._id)) || [];
+    const teamLead = members.find((member) => /team lead/i.test(member.designation || ''));
+    return {
+      ...department,
+      members,
+      employee_count: members.length,
+      manager: teamLead?.name || null,
+    };
+  });
+}
 
 async function createDepartment(req, res) {
   const { name, description } = req.body;
@@ -29,7 +69,7 @@ async function createDepartment(req, res) {
 
 async function getAllDepartments(req, res) {
   try {
-    const departments = await Department.find();
+    const departments = await addDepartmentMembers(await Department.find().sort({ name: 1 }).lean());
 
     return sendSuccess(res, {
       data: departments,
@@ -47,8 +87,10 @@ async function getDepartmentById(req, res) {
       return sendError(res, 404, 'department not found');
     }
 
+    const [departmentWithMembers] = await addDepartmentMembers([department.toObject()]);
+
     return sendSuccess(res, {
-      data: department,
+      data: departmentWithMembers,
     });
   } catch (error) {
     return handleServerError(res, error);

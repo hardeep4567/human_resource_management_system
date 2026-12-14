@@ -7,6 +7,7 @@ const router=express.Router();
 
 router.post('/apply',protected,verifyRole(['employee','admin','hr']),leaveController.applyForLeave);
 router.get('/',protected,verifyRole(['admin','hr']),leaveController.getAllLeaves);
+router.get('/balance',protected,leaveController.getLeaveBalance);
 router.get('/employee/:id',protected,verifyRole(['admin','hr']),leaveController.getEmployeeLeaves);
 router.get('/my-leaves',protected,leaveController.getEmployeeLeaves);
 router.put('/:id/status',protected,verifyRole(['admin','hr']),leaveController.updateLeaveStatus);

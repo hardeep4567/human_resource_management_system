@@ -15,6 +15,14 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    photoUrl: {
+      type: String,
+      trim: true,
+    },
+    photoPublicId: {
+      type: String,
+      trim: true,
+    },
     loginId: {
       type: String,
       unique: true,

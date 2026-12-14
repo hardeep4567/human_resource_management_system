@@ -4,6 +4,7 @@ const { createHttpError } = require('./http');
 function sanitizeUser(userDoc) {
   const user = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
   delete user.password;
+  delete user.photoPublicId;
   return user;
 }
 
@@ -63,7 +64,7 @@ function buildDuplicateUserQuery(loginId, email) {
   return duplicateQuery;
 }
 
-async function findConflictingUser({ loginId, email, excludeUserId }) {
+async function findConflictingUser({ loginId, email, excludeUserId }, { session } = {}) {
   const normalizedLoginId = normalizeLoginId(loginId);
   const normalizedEmail = normalizeEmail(email);
   const duplicateQuery = buildDuplicateUserQuery(normalizedLoginId, normalizedEmail);
@@ -78,7 +79,8 @@ async function findConflictingUser({ loginId, email, excludeUserId }) {
     query._id = { $ne: excludeUserId };
   }
 
-  return User.findOne(query);
+  const userQuery = User.findOne(query);
+  return session ? userQuery.session(session) : userQuery;
 }
 
 async function createManagedUser({
@@ -128,7 +130,8 @@ async function createManagedUser({
 
 async function updateManagedUser(
   user,
-  { loginId, email, password, name, designation, profileRole, isActive, joinDate }
+  { loginId, email, password, name, designation, profileRole, isActive, joinDate },
+  { session } = {}
 ) {
   const nextLoginId = normalizeLoginId(loginId);
   const nextEmail = normalizeEmail(email);
@@ -141,7 +144,7 @@ async function updateManagedUser(
     loginId: nextLoginId,
     email: nextEmail,
     excludeUserId: user._id,
-  });
+  }, { session });
 
   if (conflictingUser) {
     throw createHttpError('loginId or email already registered', 409);
@@ -163,7 +166,7 @@ async function updateManagedUser(
     user.password = password.trim();
   }
 
-  await user.save();
+  await user.save(session ? { session } : undefined);
   return user;
 }
 

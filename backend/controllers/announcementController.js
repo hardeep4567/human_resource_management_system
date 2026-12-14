@@ -1,18 +1,25 @@
+const mongoose = require('mongoose');
 const Announcement = require('../models/Announcement');
 const { handleServerError, sendError, sendSuccess } = require('../utils/http');
 
 const createAnnouncement = async (req, res) => {
-  const { title, content, targetRole } = req.body;
+  const { title, targetRole } = req.body;
+  const content = req.body.content || req.body.message;
+
+  if (typeof title !== 'string' || !title.trim() || typeof content !== 'string' || !content.trim()) {
+    return sendError(res, 400, 'Title and announcement content are required');
+  }
 
   try {
     const announcement = new Announcement({
-      title,
-      content,
+      title: title.trim(),
+      content: content.trim(),
       targetRole,
-      postedBy: req.user,
+      postedBy: req.userId,
     });
 
     await announcement.save();
+    await announcement.populate('postedBy', 'name role');
 
     return sendSuccess(res, {
       statusCode: 201,
@@ -25,7 +32,12 @@ const createAnnouncement = async (req, res) => {
 
 const getAllAnnouncements = async (req, res) => {
   try {
-    const announcements = await Announcement.find().sort({ createdAt: -1 });
+    const filter = ['admin', 'hr'].includes(req.role)
+      ? {}
+      : { targetRole: { $in: ['all', req.role] } };
+    const announcements = await Announcement.find(filter)
+      .populate('postedBy', 'name role')
+      .sort({ createdAt: -1 });
 
     return sendSuccess(res, {
       data: announcements,
@@ -36,6 +48,10 @@ const getAllAnnouncements = async (req, res) => {
 };
 
 const deleteAnnouncement = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return sendError(res, 400, 'Invalid announcement ID');
+  }
+
   try {
     const announcement = await Announcement.findByIdAndDelete(req.params.id);
 
